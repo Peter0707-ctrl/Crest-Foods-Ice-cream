@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
   Clock,
+  Loader2,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
+  RefreshCw,
   Send,
   ShieldCheck,
 } from 'lucide-react';
@@ -32,6 +34,12 @@ const ALLOWED_INQUIRY_TYPES = [
   'Home Delivery / Custom Flavor Tubs',
 ] as const;
 
+interface HumanChallenge {
+  question: string;
+  token: string;
+  localAnswer?: number;
+}
+
 export const ContactPage: React.FC = () => {
   const [form, setForm] = useState({
     name: '',
@@ -43,20 +51,55 @@ export const ContactPage: React.FC = () => {
     message: '',
     honeypot: '', // Hidden anti-bot trap field
   });
+  const [challenge, setChallenge] = useState<HumanChallenge | null>(null);
+  const [challengeAnswer, setChallengeAnswer] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [verifiedInquiry, setVerifiedInquiry] = useState<{
+    inquiryRef: string;
+    whatsappUrl: string;
+  } | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const loadChallenge = useCallback(async () => {
+    setChallengeAnswer('');
+    try {
+      const res = await fetch('/api/challenge', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { question: string; token: string };
+        setChallenge({ question: data.question, token: data.token });
+        return;
+      }
+    } catch {
+      // Dev-mode fallback
+    }
+    const a = Math.floor(Math.random() * 8) + 2;
+    const b = Math.floor(Math.random() * 8) + 2;
+    setChallenge({ question: `${a} + ${b}`, token: 'local-dev', localAnswer: a + b });
+  }, []);
+
+  useEffect(() => {
+    void loadChallenge();
+  }, [loadChallenge]);
+
+  const safeInquiryType = ALLOWED_INQUIRY_TYPES.includes(
+    form.inquiryType as (typeof ALLOWED_INQUIRY_TYPES)[number]
+  )
+    ? form.inquiryType
+    : ALLOWED_INQUIRY_TYPES[0];
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    // 1. Anti-bot honeypot trap
     if (isBotHoneypotTriggered(form.honeypot)) {
       return;
     }
 
-    // 2. Validate & sanitize inputs
     const cleanName = sanitizeText(form.name, 80);
     const cleanPhone = sanitizePhone(form.phone, 24);
     const cleanEmail = sanitizeEmail(form.email, 120);
@@ -78,33 +121,82 @@ export const ContactPage: React.FC = () => {
       setErrorMsg('Please include brief details about your order or event.');
       return;
     }
+    if (!challengeAnswer.trim()) {
+      setErrorMsg('Please complete the human verification check.');
+      return;
+    }
 
-    // 3. Rate limiting against automated spam
     const rate = checkRateLimit('contact-inquiry', 4, 60_000);
     if (!rate.allowed) {
       setErrorMsg(`Too many submissions. Please wait ${rate.retryAfterSeconds}s before retrying.`);
       return;
     }
 
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      if (challenge && challenge.token !== 'local-dev') {
+        const res = await fetch('/api/inquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            name: cleanName,
+            phone: cleanPhone,
+            email: cleanEmail,
+            inquiryType: safeInquiryType,
+            date: form.date,
+            guests: sanitizeText(form.guests, 60),
+            message: cleanMessage,
+            honeypot: form.honeypot,
+            challengeToken: challenge.token,
+            challengeAnswer: challengeAnswer.trim(),
+          }),
+        });
+
+        const data = (await res.json()) as {
+          ok?: boolean;
+          inquiryRef?: string;
+          whatsappUrl?: string;
+          error?: string;
+          refreshChallenge?: boolean;
+        };
+
+        if (!res.ok || !data.ok || !data.whatsappUrl || !data.inquiryRef) {
+          setErrorMsg(data.error || 'Verification failed. Please try again.');
+          if (data.refreshChallenge) {
+            void loadChallenge();
+          }
+          return;
+        }
+
+        setVerifiedInquiry({ inquiryRef: data.inquiryRef, whatsappUrl: data.whatsappUrl });
+        void loadChallenge();
+      } else {
+        const parsed = Number.parseInt(challengeAnswer.trim(), 10);
+        if (!challenge || parsed !== challenge.localAnswer) {
+          setErrorMsg('Incorrect verification answer. Please try again.');
+          void loadChallenge();
+          return;
+        }
+        const url = buildSafeWhatsAppUrl(BRAND_CONFIG.whatsappNumber, [
+          `Hello *${BRAND_CONFIG.name}* Concierge!`,
+          `*Inquiry Type:* ${safeInquiryType}`,
+          `*Name:* ${cleanName}`,
+          `*Phone:* ${cleanPhone}`,
+          cleanEmail ? `*Email:* ${cleanEmail}` : '',
+          form.date ? `*Preferred Date:* ${sanitizeText(form.date, 20)}` : '',
+          form.guests ? `*Estimated Guests / Volume:* ${sanitizeText(form.guests, 60)}` : '',
+          `*Details:* ${cleanMessage}`,
+        ]);
+        setVerifiedInquiry({ inquiryRef: 'LOCAL-PREVIEW', whatsappUrl: url });
+        void loadChallenge();
+      }
+    } catch {
+      setErrorMsg('Network error verifying inquiry. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
-
-  const safeInquiryType = ALLOWED_INQUIRY_TYPES.includes(
-    form.inquiryType as (typeof ALLOWED_INQUIRY_TYPES)[number]
-  )
-    ? form.inquiryType
-    : ALLOWED_INQUIRY_TYPES[0];
-
-  const whatsappInquiryUrl = buildSafeWhatsAppUrl(BRAND_CONFIG.whatsappNumber, [
-    `Hello *${BRAND_CONFIG.name}* Concierge!`,
-    `*Inquiry Type:* ${safeInquiryType}`,
-    form.name ? `*Name:* ${sanitizeText(form.name, 80)}` : '',
-    form.phone ? `*Phone:* ${sanitizePhone(form.phone, 24)}` : '',
-    form.email ? `*Email:* ${sanitizeEmail(form.email, 120)}` : '',
-    form.date ? `*Preferred Date:* ${sanitizeText(form.date, 20)}` : '',
-    form.guests ? `*Estimated Guests / Volume:* ${sanitizeText(form.guests, 60)}` : '',
-    form.message ? `*Details:* ${sanitizeText(form.message, 400)}` : '',
-  ]);
 
   return (
     <div className="bg-[#FAF7F2]">
@@ -128,7 +220,8 @@ export const ContactPage: React.FC = () => {
           </h1>
           <p className="mt-4 text-base text-[#CBD5E1] font-light max-w-xl mx-auto">
             Whether you are craving chilled tubs tonight, booking our twilight dessert cart, or
-            stocking Crest Ice Cream &amp; Popcorn at your hotel or store — our team responds promptly.
+            stocking Crest Ice Cream &amp; Popcorn at your hotel or store — our team responds
+            promptly.
           </p>
         </motion.div>
       </section>
@@ -224,14 +317,14 @@ export const ContactPage: React.FC = () => {
                 </p>
                 <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Protected Form
+                  Server Anti-Bot Protected
                 </span>
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl text-[#051B47] mt-1">
                 Tell Us About Your Order or Event
               </h2>
 
-              {submitted ? (
+              {verifiedInquiry ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -241,14 +334,16 @@ export const ContactPage: React.FC = () => {
                   <h3 className="font-serif text-3xl text-[#051B47]">
                     Asante, {sanitizeText(form.name, 80) || 'Friend'}!
                   </h3>
+                  <p className="text-xs uppercase tracking-[0.2em] text-emerald-700 font-semibold">
+                    Verified Reference: #{verifiedInquiry.inquiryRef}
+                  </p>
                   <p className="text-sm text-[#5A657A] font-light max-w-md mx-auto leading-relaxed">
                     Your inquiry for <strong className="text-[#051B47]">{safeInquiryType}</strong>{' '}
-                    is ready. For the fastest reply from our team, send it straight to our WhatsApp
-                    concierge below.
+                    has passed human verification. Send it straight to our WhatsApp concierge below.
                   </p>
                   <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
                     <a
-                      href={whatsappInquiryUrl}
+                      href={verifiedInquiry.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#D41414] hover:bg-[#072B75] text-white text-xs font-semibold uppercase tracking-[0.2em] transition-colors"
@@ -258,7 +353,7 @@ export const ContactPage: React.FC = () => {
                     </a>
                     <button
                       type="button"
-                      onClick={() => setSubmitted(false)}
+                      onClick={() => setVerifiedInquiry(null)}
                       className="px-6 py-3.5 rounded-full border border-[#D9CEBC] text-xs font-semibold uppercase tracking-[0.18em] text-[#051B47] cursor-pointer"
                     >
                       Edit Inquiry
@@ -399,12 +494,58 @@ export const ContactPage: React.FC = () => {
                     />
                   </div>
 
+                  {/* Server-Signed Human Anti-Bot Verification */}
+                  <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E2D8C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#051B47]">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        Human Verification *
+                      </p>
+                      <p className="text-xs text-[#5A657A] mt-0.5">
+                        Solve to confirm you are not an automated bot
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="px-3.5 py-2.5 rounded-xl bg-[#051B47] text-white text-sm font-bold tracking-wider select-none">
+                        {challenge ? `${challenge.question} = ?` : '...'}
+                      </span>
+                      <input
+                        required
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={challengeAnswer}
+                        onChange={(e) => setChallengeAnswer(e.target.value.replace(/[^\d]/g, ''))}
+                        placeholder="Answer"
+                        className="w-24 px-3 py-2.5 rounded-xl bg-white border border-[#D9CEBC] text-sm font-semibold text-[#051B47] focus:outline-none focus:border-[#072B75]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void loadChallenge()}
+                        className="p-2.5 rounded-xl border border-[#D9CEBC] bg-white text-[#5A657A] hover:text-[#072B75] cursor-pointer"
+                        aria-label="Refresh verification question"
+                      >
+                        <RefreshCw className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
                   <button
                     type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#D41414] hover:bg-[#072B75] text-white text-xs font-semibold uppercase tracking-[0.22em] transition-colors shadow-lg cursor-pointer"
+                    disabled={submitting}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#D41414] hover:bg-[#072B75] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-[0.22em] transition-colors shadow-lg cursor-pointer"
                   >
-                    <Send className="w-4 h-4" />
-                    Submit Concierge Inquiry
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Verifying...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4" />
+                        Verify &amp; Submit Inquiry
+                      </>
+                    )}
                   </button>
                 </form>
               )}
