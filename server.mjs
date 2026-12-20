@@ -17,7 +17,6 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy':
     'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
-  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
 };
 
 const MIME_TYPES = {
@@ -39,9 +38,15 @@ const MIME_TYPES = {
 
 const COMPRESSIBLE_EXTS = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt']);
 
-function applySecurityHeaders(res) {
+function applySecurityHeaders(req, res) {
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     res.setHeader(key, value);
+  }
+  const host = req.headers.host || '';
+  if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
+    res.setHeader('Strict-Transport-Security', 'max-age=0');
+  } else {
+    res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   }
 }
 
@@ -121,7 +126,7 @@ function serveFile(req, res, filePath, stat) {
 }
 
 const server = http.createServer((req, res) => {
-  applySecurityHeaders(res);
+  applySecurityHeaders(req, res);
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
