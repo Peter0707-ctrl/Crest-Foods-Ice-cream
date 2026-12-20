@@ -2,8 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND_CONFIG } from '../data/catalog';
 
-const CURRENT_YEAR = new Date().getFullYear();
-
 export const Footer: React.FC = () => {
   const scrollToSection = (hash: string) => {
     const el = document.querySelector(hash);
@@ -127,7 +125,7 @@ export const Footer: React.FC = () => {
         {/* ==================== 2. MIDDLE COPYRIGHT & SOCIALS BAR BETWEEN TWO HAIRLINES ==================== */}
         <div className="border-y border-[#DFBFD1] py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11.5px] text-[#2A1B23]">
           <p className="font-medium">
-            © {BRAND_CONFIG.shortName} — {CURRENT_YEAR}. All rights reserved.
+            © {BRAND_CONFIG.shortName} — 2026–2027. All rights reserved.
           </p>
 
           <div className="flex items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.14em]">
