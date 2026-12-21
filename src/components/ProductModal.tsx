@@ -2,15 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../context/useCart';
-import { PRODUCTS, type ProductItem, type ProductVariant } from '../data/catalog';
+import {
+  PRODUCTS,
+  type ProductCategory,
+  type ProductItem,
+  type ProductVariant,
+} from '../data/catalog';
 
 interface FlavorOption {
   id: string;
   label: string;
   productId: string;
   swatch: string;
-  image: string;
-  cupImage?: string;
+  coneImage: string;
+  cupImage: string;
+  tub500Image: string;
+  tub1lImage: string;
 }
 
 const ICE_CREAM_FLAVORS: FlavorOption[] = [
@@ -19,48 +26,60 @@ const ICE_CREAM_FLAVORS: FlavorOption[] = [
     label: 'Vanilla',
     productId: 'ic-vanilla-bean',
     swatch: '#F3E5AB',
-    image: '/images/ice-cream-collection.jpg',
+    coneImage: '/images/swirl-cone.jpg',
     cupImage: '/images/milky-cup-vanilla.png',
+    tub500Image: '/images/takehome-tubs.jpg',
+    tub1lImage: '/images/ice-cream-collection.jpg',
   },
   {
     id: 'strawberry',
     label: 'Strawberry',
     productId: 'ic-berry-cream',
     swatch: '#EA337A',
-    image: '/images/milky-cup-strawberry.png',
+    coneImage: '/images/milky-cup-strawberry.png',
     cupImage: '/images/milky-cup-strawberry.png',
+    tub500Image: '/images/milky-cup-strawberry.png',
+    tub1lImage: '/images/ice-cream-collection.jpg',
   },
   {
     id: 'chocolate',
     label: 'Chocolate',
     productId: 'ic-dark-cocoa',
     swatch: '#3A1D16',
-    image: '/images/hero-crest.jpg',
+    coneImage: '/images/hero-crest.jpg',
     cupImage: '/images/milky-cup-chocolate.png',
+    tub500Image: '/images/hero-crest.jpg',
+    tub1lImage: '/images/hero-crest.jpg',
   },
   {
     id: 'mango',
     label: 'Mango',
     productId: 'ic-mango-passion',
     swatch: '#F59E0B',
-    image: '/images/milky-cup-mango.png',
+    coneImage: '/images/swirl-cone.jpg',
     cupImage: '/images/milky-cup-mango.png',
+    tub500Image: '/images/milky-cup-mango.png',
+    tub1lImage: '/images/takehome-tubs.jpg',
   },
   {
     id: 'mixed',
     label: 'Mixed Swirl',
     productId: 'ic-crest-swirl',
     swatch: 'linear-gradient(135deg, #EA337A 0%, #FFF3D6 50%, #3A1D16 100%)',
-    image: '/images/swirl-cone.jpg',
-    cupImage: '/images/milky-cup-vanilla.png',
+    coneImage: '/images/swirl-cone.jpg',
+    cupImage: '/images/ice-cream-collection.jpg',
+    tub500Image: '/images/takehome-tubs.jpg',
+    tub1lImage: '/images/ice-cream-collection.jpg',
   },
   {
     id: 'caramel',
     label: 'Salted Caramel',
     productId: 'ic-salted-caramel',
     swatch: '#C86E12',
-    image: '/images/craft-kitchen.jpg',
-    cupImage: '/images/milky-cup-vanilla.png',
+    coneImage: '/images/craft-kitchen.jpg',
+    cupImage: '/images/craft-kitchen.jpg',
+    tub500Image: '/images/takehome-tubs.jpg',
+    tub1lImage: '/images/craft-kitchen.jpg',
   },
 ];
 
@@ -70,91 +89,102 @@ const POPCORN_FLAVORS: FlavorOption[] = [
     label: 'Strawberry Shortcake',
     productId: 'pc-strawberry-shortcake',
     swatch: '#EA337A',
-    image: '/images/popcorn-strawberry-shortcake.jpg',
+    coneImage: '/images/popcorn-strawberry-shortcake.jpg',
+    cupImage: '/images/popcorn-strawberry-shortcake.jpg',
+    tub500Image: '/images/popcorn-canoes-hero.jpg',
+    tub1lImage: '/images/events-catering.jpg',
   },
   {
     id: 'cookies-cream',
     label: 'Cookies & Cream',
     productId: 'pc-cookies-cream',
     swatch: '#3A1D16',
-    image: '/images/popcorn-cookies-cream.jpg',
+    coneImage: '/images/popcorn-cookies-cream.jpg',
+    cupImage: '/images/popcorn-cookies-cream.jpg',
+    tub500Image: '/images/popcorn-canoes-hero.jpg',
+    tub1lImage: '/images/events-catering.jpg',
   },
   {
     id: 'birthday-cake',
     label: 'Birthday Cake',
     productId: 'pc-birthday-cake',
     swatch: '#F48C1C',
-    image: '/images/popcorn-birthday-cake.jpg',
+    coneImage: '/images/popcorn-birthday-cake.jpg',
+    cupImage: '/images/popcorn-birthday-cake.jpg',
+    tub500Image: '/images/popcorn-canoes-hero.jpg',
+    tub1lImage: '/images/events-catering.jpg',
   },
   {
     id: 'salted-caramel',
     label: 'Salted Caramel',
     productId: 'pc-salted-caramel',
     swatch: '#C86E12',
-    image: '/images/popcorn-detail.jpg',
+    coneImage: '/images/popcorn-detail.jpg',
+    cupImage: '/images/popcorn-detail.jpg',
+    tub500Image: '/images/popcorn-canoes-hero.jpg',
+    tub1lImage: '/images/events-catering.jpg',
   },
   {
     id: 'zebra-chocolate',
     label: 'Mixed Chocolate',
     productId: 'pc-zebra-chocolate',
     swatch: 'linear-gradient(135deg, #3A1D16 0%, #FFF7EC 100%)',
-    image: '/images/popcorn-collection.jpg',
+    coneImage: '/images/popcorn-collection.jpg',
+    cupImage: '/images/popcorn-collection.jpg',
+    tub500Image: '/images/popcorn-canoes-hero.jpg',
+    tub1lImage: '/images/events-catering.jpg',
   },
   {
     id: 'savory-duo',
     label: 'Butter & Cheddar',
     productId: 'pc-savory-duo',
     swatch: '#EAB308',
-    image: '/images/popcorn-canoes-hero.jpg',
+    coneImage: '/images/popcorn-collection.jpg',
+    cupImage: '/images/popcorn-collection.jpg',
+    tub500Image: '/images/popcorn-canoes-hero.jpg',
+    tub1lImage: '/images/events-catering.jpg',
   },
 ];
 
-function getPreviewImage(
-  product: ProductItem,
+function getMatchedImage(
+  category: ProductCategory,
   flavor: FlavorOption,
   variant: ProductVariant
-): { src: string; isCutout?: boolean } {
-  if (product.category === 'ice-cream') {
-    if (variant.id === 'cup' && flavor.cupImage) {
-      return { src: flavor.cupImage, isCutout: true };
+): string {
+  if (category === 'ice-cream') {
+    switch (variant.id) {
+      case 'cone':
+        return flavor.coneImage;
+      case 'cup':
+        return flavor.cupImage;
+      case 'tub-500':
+        return flavor.tub500Image;
+      case 'tub-1l':
+        return flavor.tub1lImage;
+      default:
+        return flavor.cupImage;
     }
-    if (variant.id === 'cone') {
-      if (flavor.id === 'strawberry' || flavor.id === 'mango') {
-        return { src: flavor.image, isCutout: flavor.image.endsWith('.png') };
-      }
-      if (flavor.id === 'chocolate') return { src: '/images/hero-crest.jpg' };
-      return { src: '/images/swirl-cone.jpg' };
-    }
-    if (variant.id === 'tub-500') {
-      if (flavor.id === 'strawberry' || flavor.id === 'mango') {
-        return { src: flavor.image, isCutout: flavor.image.endsWith('.png') };
-      }
-      return { src: '/images/takehome-tubs.jpg' };
-    }
-    if (variant.id === 'tub-1l') {
-      return { src: flavor.image, isCutout: flavor.image.endsWith('.png') };
-    }
-    return { src: flavor.image, isCutout: flavor.image.endsWith('.png') };
   }
 
-  // Gourmet Popcorn: prioritize the chosen flavor photo on pouch/box, canoe/platter on larger formats
   switch (variant.id) {
     case 'pouch':
-      return { src: flavor.image };
+      return flavor.coneImage;
     case 'box':
-      return { src: flavor.image };
+      return flavor.cupImage;
     case 'canoe':
-      return { src: '/images/popcorn-canoes-hero.jpg' };
+      return flavor.tub500Image;
     case 'trio':
-      return { src: '/images/events-catering.jpg' };
+      return flavor.tub1lImage;
     default:
-      return { src: flavor.image };
+      return flavor.coneImage;
   }
 }
 
 const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) => {
   const { closeProductModal, addToCart } = useCart();
-  const flavorList = product.category === 'ice-cream' ? ICE_CREAM_FLAVORS : POPCORN_FLAVORS;
+  const [activeCategory, setActiveCategory] = useState<ProductCategory>(product.category);
+
+  const flavorList = activeCategory === 'ice-cream' ? ICE_CREAM_FLAVORS : POPCORN_FLAVORS;
   const initialFlavorIdx = Math.max(
     0,
     flavorList.findIndex((f) => f.productId === product.id)
@@ -172,11 +202,20 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
     return () => window.removeEventListener('keydown', onKey);
   }, [closeProductModal]);
 
+  const handleCategorySwitch = (nextCat: ProductCategory) => {
+    if (nextCat === activeCategory) return;
+    setActiveCategory(nextCat);
+    setSelectedFlavorIdx(0);
+    setSelectedVariantIdx(0);
+  };
+
   const activeFlavor = flavorList[selectedFlavorIdx] ?? flavorList[0];
   const resolvedProduct =
-    PRODUCTS.find((p) => p.id === activeFlavor.productId) ?? product;
+    PRODUCTS.find((p) => p.id === activeFlavor.productId) ??
+    PRODUCTS.find((p) => p.category === activeCategory) ??
+    product;
   const variant = resolvedProduct.variants[selectedVariantIdx] ?? resolvedProduct.variants[0];
-  const preview = getPreviewImage(resolvedProduct, activeFlavor, variant);
+  const previewSrc = getMatchedImage(activeCategory, activeFlavor, variant);
 
   const handleAdd = () => {
     addToCart(resolvedProduct, variant, qty);
@@ -223,7 +262,7 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-full max-w-4xl bg-gradient-to-br from-[#FFFBF8] via-[#FDF5F9] to-[#F9F1EB] rounded-[28px] overflow-hidden shadow-[0_30px_90px_rgba(36,15,24,0.45)] border border-[#F3CBE0]/80 flex flex-col md:flex-row max-h-[92vh] md:h-[650px]"
+        className="relative w-full max-w-4xl bg-gradient-to-br from-[#FFFBF8] via-[#FDF5F9] to-[#F9F1EB] rounded-[28px] overflow-hidden shadow-[0_30px_90px_rgba(36,15,24,0.45)] border border-[#F3CBE0]/80 flex flex-col md:flex-row max-h-[92vh] md:h-[660px]"
       >
         {/* Close Button */}
         <button
@@ -235,51 +274,62 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
           <X className="w-4 h-4" />
         </button>
 
-        {/* Left Dynamic Photo Panel (100% Plain & Clean — Zero Overlays) */}
-        <div className="md:w-[44%] relative h-52 sm:h-60 md:h-full shrink-0 overflow-hidden bg-gradient-to-br from-[#FCE5F0] via-[#FFF7EF] to-[#4A251B]/20">
+        {/* Left Dynamic Full-Bleed Photo Panel (100% Plain & Clean — Zero Overlays) */}
+        <div className="md:w-[44%] relative h-52 sm:h-60 md:h-full shrink-0 overflow-hidden bg-[#F6DEEB]">
           <AnimatePresence mode="wait">
             <motion.img
-              key={`${resolvedProduct.id}-${activeFlavor.id}-${variant.id}-${preview.src}`}
-              src={preview.src}
+              key={`${activeCategory}-${activeFlavor.id}-${variant.id}-${previewSrc}`}
+              src={previewSrc}
               alt={`${resolvedProduct.name} — ${activeFlavor.label} — ${variant.label}`}
               initial={{ opacity: 0, scale: 1.04 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className={
-                preview.isCutout
-                  ? 'w-full h-full object-contain p-8 drop-shadow-xl'
-                  : 'w-full h-full object-cover'
-              }
+              className="w-full h-full object-cover object-center"
             />
           </AnimatePresence>
         </div>
 
-        {/* Right Configuration Column (Scrollable Content + Pinned Footer CTA) */}
+        {/* Right Configuration Column */}
         <div className="md:w-[56%] flex flex-col min-h-0 flex-1">
-          <div className="flex-1 overflow-y-auto px-6 sm:px-8 pt-6 pb-4">
-            <div className="flex items-center justify-between gap-3 pr-8">
-              <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#EA337A]">
-                {resolvedProduct.category === 'ice-cream' ? 'Artisan Ice Cream' : 'Gourmet Popcorn'}
-              </p>
-              {resolvedProduct.category === 'ice-cream' && (
-                <img
-                  src="/images/crest-ice-cream-logo.png"
-                  alt="Crest Ice Cream"
-                  className="h-7 w-auto object-contain"
-                />
-              )}
+          <div className="flex-1 overflow-y-auto px-6 sm:px-8 pt-5 pb-4">
+            {/* Two Services Toggle: Ice Cream (Main / First) & Popcorn (Second) */}
+            <div className="pr-10 mb-4">
+              <div className="inline-grid grid-cols-2 p-1 rounded-full bg-[#F6DEEB]/80 border border-[#EBC6DA]">
+                <button
+                  type="button"
+                  onClick={() => handleCategorySwitch('ice-cream')}
+                  className={`px-5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.18em] transition-all cursor-pointer ${
+                    activeCategory === 'ice-cream'
+                      ? 'bg-[#EA337A] text-white shadow-xs'
+                      : 'text-[#3A1D16] hover:text-[#EA337A]'
+                  }`}
+                >
+                  Ice Cream
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCategorySwitch('popcorn')}
+                  className={`px-5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.18em] transition-all cursor-pointer ${
+                    activeCategory === 'popcorn'
+                      ? 'bg-[#EA337A] text-white shadow-xs'
+                      : 'text-[#3A1D16] hover:text-[#EA337A]'
+                  }`}
+                >
+                  Popcorn
+                </button>
+              </div>
             </div>
 
-            <h3 className="font-serif text-3xl sm:text-[32px] text-[#2A130E] mt-1 leading-[1.12]">
+            <h3 className="font-serif text-2xl sm:text-[30px] text-[#2A130E] leading-[1.12]">
               {resolvedProduct.name}
             </h3>
 
-            <p className="text-[13px] text-[#5C443D] font-light mt-2 leading-relaxed">
+            <p className="text-[13px] text-[#5C443D] font-light mt-1.5 leading-relaxed">
               {resolvedProduct.description}
             </p>
 
-            {/* Flavor Picker (Changes Product & Photo Live) */}
+            {/* Flavor Picker (Matches Photo Live) */}
             <div className="mt-4">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3A1D16] mb-2">
                 Select Flavour
@@ -311,7 +361,7 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
               </div>
             </div>
 
-            {/* Format / Size Picker */}
+            {/* Serving Format Picker */}
             <div className="mt-4">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3A1D16] mb-2">
                 Select Serving Format
