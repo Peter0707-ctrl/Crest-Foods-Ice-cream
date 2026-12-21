@@ -40,23 +40,32 @@ export const Navbar: React.FC = () => {
     };
   }, [mobileOpen]);
 
+  const scrollToHash = (hash: string) => {
+    if (hash === '#hero-top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.querySelector(hash);
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  };
+
   const handleNavClick = (item: NavItem) => {
     setMobileOpen(false);
     if (location.pathname !== item.path) {
       navigate(item.path);
       setTimeout(() => {
         if (item.hash) {
-          document.querySelector(item.hash)?.scrollIntoView({ behavior: 'smooth' });
+          scrollToHash(item.hash);
         }
-      }, 120);
+      }, 150);
       return;
     }
     if (item.hash) {
-      const el = document.querySelector(item.hash);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
+      scrollToHash(item.hash);
+      return;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

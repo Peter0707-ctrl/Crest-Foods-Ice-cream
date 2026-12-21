@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Snowflake, Sparkles } from 'lucide-react';
+import { ArrowRight, Snowflake } from 'lucide-react';
 import { PRODUCTS } from '../data/catalog';
 import { SectionHeading } from '../components/SectionHeading';
 import { ProductCard } from '../components/ProductCard';
@@ -148,7 +148,6 @@ export const IceCreamPage: React.FC = () => {
               to="/popcorn"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#F48C1C] hover:bg-[#D41414] text-white text-xs font-semibold uppercase tracking-[0.2em] transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5" />
               Add Popcorn
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>

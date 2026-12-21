@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Minus, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { Check, Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../context/useCart';
 import { type ProductItem, type ProductVariant } from '../data/catalog';
 
@@ -147,30 +147,6 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
               }
             />
           </AnimatePresence>
-
-          {/* Soft Dark Chocolate Gradient Scrim for Legibility */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2A130E]/75 via-transparent to-[#2A130E]/20" />
-
-          {/* Active Serving Format Badge */}
-          <div className="absolute top-4 left-4 right-14 md:right-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-[#3A1D16] text-[10px] font-bold uppercase tracking-[0.16em] shadow-sm border border-[#F3D5E4]">
-              <span className="w-2 h-2 rounded-full bg-[#EA337A]" />
-              {variant.label}
-            </span>
-          </div>
-
-          {/* Tasting Notes Pills */}
-          <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-1.5">
-            {product.tastingNotes.map((note) => (
-              <span
-                key={note}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/92 text-[#3A1D16] text-[10px] font-semibold uppercase tracking-wider shadow-xs"
-              >
-                <Sparkles className="w-2.5 h-2.5 text-[#EA337A]" />
-                {note}
-              </span>
-            ))}
-          </div>
         </div>
 
         {/* Right Configuration Column (Scrollable Content + Pinned Footer CTA) */}

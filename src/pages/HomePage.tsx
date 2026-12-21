@@ -281,7 +281,11 @@ export const HomePage: React.FC = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
+    const el = document.querySelector(selector);
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
   };
 
   const handleOrderProduct = (productId: string) => {
@@ -316,17 +320,17 @@ export const HomePage: React.FC = () => {
               muted
               loop
               playsInline
-              className="relative z-10 w-full h-full object-cover scale-[1.02]"
+              className="pointer-events-none relative z-10 w-full h-full object-cover scale-[1.02]"
             />
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 bg-black/28" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/55" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-black/28" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-black/35 via-transparent to-black/55" />
 
         <div className="h-20" />
 
-        <div className="relative z-10 max-w-5xl mx-auto px-5 text-center flex flex-col items-center my-auto">
+        <div className="relative z-20 max-w-5xl mx-auto px-5 text-center flex flex-col items-center my-auto">
           <div className="font-rounded inline-flex items-center gap-2 text-white/95 text-[11px] sm:text-xs uppercase tracking-[0.34em] mb-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
             <MapPin className="w-3.5 h-3.5 text-white/90 stroke-[1.75]" />
             <span>DAR ES SALAAM, TANZANIA</span>

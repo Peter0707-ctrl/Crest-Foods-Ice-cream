@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Flame, Gift, Sparkles } from 'lucide-react';
+import { ArrowRight, Flame, Gift } from 'lucide-react';
 import { PRODUCTS } from '../data/catalog';
 import { SectionHeading } from '../components/SectionHeading';
 import { ProductCard } from '../components/ProductCard';
@@ -144,7 +144,6 @@ export const PopcornPage: React.FC = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#03112E]/90 via-[#051B47]/30 to-transparent" />
                   <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D41414] text-white text-[10px] font-semibold uppercase tracking-[0.18em]">
-                    <Sparkles className="w-3 h-3" />
                     Signature Canoe
                   </div>
                   <div className="absolute bottom-5 left-5 right-5 text-white">
