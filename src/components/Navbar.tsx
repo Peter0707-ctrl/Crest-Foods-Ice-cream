@@ -15,7 +15,7 @@ interface NavItem {
 const PRIMARY_NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'HOME', path: '/', hash: '#hero-top' },
   { id: 'order', label: 'ORDER', path: '/', hash: '#order-menu' },
-  { id: 'delivery', label: 'DELIVERY', path: '/', hash: '#delivery-info' },
+  { id: 'delivery', label: 'DELIVERY', path: '/delivery' },
   { id: 'about', label: 'ABOUT US', path: '/', hash: '#about-us' },
 ];
 

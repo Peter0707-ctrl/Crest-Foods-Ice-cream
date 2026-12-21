@@ -49,13 +49,9 @@ export const Footer: React.FC = () => {
                 </button>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('#delivery-info')}
-                  className="hover:text-[#EA337A] transition-colors cursor-pointer uppercase"
-                >
+                <Link to="/delivery" className="hover:text-[#EA337A] transition-colors">
                   DELIVERY
-                </button>
+                </Link>
               </li>
               <li>
                 <Link to="/contact" className="hover:text-[#EA337A] transition-colors">
@@ -128,7 +124,13 @@ export const Footer: React.FC = () => {
             © {BRAND_CONFIG.shortName} — 2026–2027. All rights reserved.
           </p>
 
-          <div className="flex items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.14em]">
+          <div className="flex flex-wrap items-center gap-6 text-[11px] font-semibold uppercase tracking-[0.14em]">
+            <a
+              href={`mailto:${BRAND_CONFIG.email}`}
+              className="text-[#EA337A] hover:text-[#140D11] transition-colors normal-case tracking-normal font-bold"
+            >
+              {BRAND_CONFIG.email}
+            </a>
             <a
               href={`https://wa.me/${BRAND_CONFIG.whatsappNumber}`}
               target="_blank"

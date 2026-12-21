@@ -11,6 +11,7 @@ import { PopcornPage } from './pages/PopcornPage';
 import { ExperiencesPage } from './pages/ExperiencesPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { ContactPage } from './pages/ContactPage';
+import { DeliveryPage } from './pages/DeliveryPage';
 
 export function App() {
   return (
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/popcorn" element={<PopcornPage />} />
             <Route path="/experiences" element={<ExperiencesPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/delivery" element={<DeliveryPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>

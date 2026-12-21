@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   Loader2,
+  Mail,
   MessageCircle,
   Minus,
   Plus,
@@ -541,6 +542,33 @@ export const CartDrawer: React.FC = () => {
                       </>
                     )}
                   </button>
+
+                  <a
+                    href={`mailto:${BRAND_CONFIG.email}?subject=${encodeURIComponent(
+                      'New Crest Foods & Ice Cream Order'
+                    )}&body=${encodeURIComponent(
+                      [
+                        'Hello Crest Foods & Ice Cream,',
+                        '',
+                        ...items.map(
+                          (item, i) =>
+                            `${i + 1}. ${item.product.name} — ${item.variant.label} × ${item.quantity}`
+                        ),
+                        '',
+                        `Mode: ${fulfillment === 'delivery' ? 'Chilled Delivery' : 'Parlour Pickup'}`,
+                        name ? `Name: ${name}` : '',
+                        phone ? `Phone: ${phone}` : '',
+                        location ? `Location: ${location}` : '',
+                        notes ? `Notes: ${notes}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join('\n')
+                    )}`}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#3A1D16] hover:bg-[#EA337A] text-white text-xs font-semibold uppercase tracking-[0.18em] transition-colors shadow-sm cursor-pointer"
+                  >
+                    <Mail className="w-4 h-4" />
+                    Send Order via Email ({BRAND_CONFIG.email})
+                  </a>
 
                   <button
                     type="button"

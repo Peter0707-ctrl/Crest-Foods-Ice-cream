@@ -2,59 +2,165 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../context/useCart';
-import { type ProductItem, type ProductVariant } from '../data/catalog';
+import { PRODUCTS, type ProductItem, type ProductVariant } from '../data/catalog';
 
-function getVariantPreview(product: ProductItem, variant: ProductVariant): {
-  src: string;
-  isCutout?: boolean;
-} {
+interface FlavorOption {
+  id: string;
+  label: string;
+  productId: string;
+  swatch: string;
+  image: string;
+  cupImage?: string;
+}
+
+const ICE_CREAM_FLAVORS: FlavorOption[] = [
+  {
+    id: 'vanilla',
+    label: 'Vanilla',
+    productId: 'ic-vanilla-bean',
+    swatch: '#F3E5AB',
+    image: '/images/ice-cream-collection.jpg',
+    cupImage: '/images/milky-cup-vanilla.png',
+  },
+  {
+    id: 'strawberry',
+    label: 'Strawberry',
+    productId: 'ic-berry-cream',
+    swatch: '#EA337A',
+    image: '/images/milky-cup-strawberry.png',
+    cupImage: '/images/milky-cup-strawberry.png',
+  },
+  {
+    id: 'chocolate',
+    label: 'Chocolate',
+    productId: 'ic-dark-cocoa',
+    swatch: '#3A1D16',
+    image: '/images/hero-crest.jpg',
+    cupImage: '/images/milky-cup-chocolate.png',
+  },
+  {
+    id: 'mango',
+    label: 'Mango',
+    productId: 'ic-mango-passion',
+    swatch: '#F59E0B',
+    image: '/images/milky-cup-mango.png',
+    cupImage: '/images/milky-cup-mango.png',
+  },
+  {
+    id: 'mixed',
+    label: 'Mixed Swirl',
+    productId: 'ic-crest-swirl',
+    swatch: 'linear-gradient(135deg, #EA337A 0%, #FFF3D6 50%, #3A1D16 100%)',
+    image: '/images/swirl-cone.jpg',
+    cupImage: '/images/milky-cup-vanilla.png',
+  },
+  {
+    id: 'caramel',
+    label: 'Salted Caramel',
+    productId: 'ic-salted-caramel',
+    swatch: '#C86E12',
+    image: '/images/craft-kitchen.jpg',
+    cupImage: '/images/milky-cup-vanilla.png',
+  },
+];
+
+const POPCORN_FLAVORS: FlavorOption[] = [
+  {
+    id: 'strawberry-shortcake',
+    label: 'Strawberry Shortcake',
+    productId: 'pc-strawberry-shortcake',
+    swatch: '#EA337A',
+    image: '/images/popcorn-strawberry-shortcake.jpg',
+  },
+  {
+    id: 'cookies-cream',
+    label: 'Cookies & Cream',
+    productId: 'pc-cookies-cream',
+    swatch: '#3A1D16',
+    image: '/images/popcorn-cookies-cream.jpg',
+  },
+  {
+    id: 'birthday-cake',
+    label: 'Birthday Cake',
+    productId: 'pc-birthday-cake',
+    swatch: '#F48C1C',
+    image: '/images/popcorn-birthday-cake.jpg',
+  },
+  {
+    id: 'salted-caramel',
+    label: 'Salted Caramel',
+    productId: 'pc-salted-caramel',
+    swatch: '#C86E12',
+    image: '/images/popcorn-detail.jpg',
+  },
+  {
+    id: 'zebra-chocolate',
+    label: 'Mixed Chocolate',
+    productId: 'pc-zebra-chocolate',
+    swatch: 'linear-gradient(135deg, #3A1D16 0%, #FFF7EC 100%)',
+    image: '/images/popcorn-collection.jpg',
+  },
+  {
+    id: 'savory-duo',
+    label: 'Butter & Cheddar',
+    productId: 'pc-savory-duo',
+    swatch: '#EAB308',
+    image: '/images/popcorn-canoes-hero.jpg',
+  },
+];
+
+function getPreviewImage(
+  product: ProductItem,
+  flavor: FlavorOption,
+  variant: ProductVariant
+): { src: string; isCutout?: boolean } {
   if (product.category === 'ice-cream') {
-    switch (variant.id) {
-      case 'cone':
-        return { src: '/images/swirl-cone.jpg' };
-      case 'cup': {
-        if (product.id === 'ic-berry-cream') {
-          return { src: '/images/milky-cup-strawberry.png', isCutout: true };
-        }
-        if (product.id === 'ic-dark-cocoa') {
-          return { src: '/images/milky-cup-chocolate.png', isCutout: true };
-        }
-        if (product.id === 'ic-mango-passion') {
-          return { src: '/images/milky-cup-mango.png', isCutout: true };
-        }
-        return { src: '/images/milky-cup-vanilla.png', isCutout: true };
-      }
-      case 'tub-500':
-        return { src: '/images/takehome-tubs.jpg' };
-      case 'tub-1l':
-        return { src: '/images/ice-cream-collection.jpg' };
-      default:
-        return { src: product.image };
+    if (variant.id === 'cup' && flavor.cupImage) {
+      return { src: flavor.cupImage, isCutout: true };
     }
+    if (variant.id === 'cone') {
+      if (flavor.id === 'strawberry' || flavor.id === 'mango') {
+        return { src: flavor.image, isCutout: flavor.image.endsWith('.png') };
+      }
+      if (flavor.id === 'chocolate') return { src: '/images/hero-crest.jpg' };
+      return { src: '/images/swirl-cone.jpg' };
+    }
+    if (variant.id === 'tub-500') {
+      if (flavor.id === 'strawberry' || flavor.id === 'mango') {
+        return { src: flavor.image, isCutout: flavor.image.endsWith('.png') };
+      }
+      return { src: '/images/takehome-tubs.jpg' };
+    }
+    if (variant.id === 'tub-1l') {
+      return { src: flavor.image, isCutout: flavor.image.endsWith('.png') };
+    }
+    return { src: flavor.image, isCutout: flavor.image.endsWith('.png') };
   }
 
-  // Gourmet Popcorn variants
+  // Gourmet Popcorn: prioritize the chosen flavor photo on pouch/box, canoe/platter on larger formats
   switch (variant.id) {
     case 'pouch':
-      return { src: product.image };
+      return { src: flavor.image };
     case 'box':
-      return {
-        src:
-          product.id === 'pc-salted-caramel'
-            ? '/images/popcorn-collection.jpg'
-            : '/images/popcorn-detail.jpg',
-      };
+      return { src: flavor.image };
     case 'canoe':
       return { src: '/images/popcorn-canoes-hero.jpg' };
     case 'trio':
       return { src: '/images/events-catering.jpg' };
     default:
-      return { src: product.image };
+      return { src: flavor.image };
   }
 }
 
 const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) => {
   const { closeProductModal, addToCart } = useCart();
+  const flavorList = product.category === 'ice-cream' ? ICE_CREAM_FLAVORS : POPCORN_FLAVORS;
+  const initialFlavorIdx = Math.max(
+    0,
+    flavorList.findIndex((f) => f.productId === product.id)
+  );
+
+  const [selectedFlavorIdx, setSelectedFlavorIdx] = useState(initialFlavorIdx);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [qty, setQty] = useState(1);
 
@@ -66,11 +172,14 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
     return () => window.removeEventListener('keydown', onKey);
   }, [closeProductModal]);
 
-  const variant = product.variants[selectedVariantIdx] ?? product.variants[0];
-  const preview = getVariantPreview(product, variant);
+  const activeFlavor = flavorList[selectedFlavorIdx] ?? flavorList[0];
+  const resolvedProduct =
+    PRODUCTS.find((p) => p.id === activeFlavor.productId) ?? product;
+  const variant = resolvedProduct.variants[selectedVariantIdx] ?? resolvedProduct.variants[0];
+  const preview = getPreviewImage(resolvedProduct, activeFlavor, variant);
 
   const handleAdd = () => {
-    addToCart(product, variant, qty);
+    addToCart(resolvedProduct, variant, qty);
     closeProductModal();
   };
 
@@ -88,21 +197,18 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
             'radial-gradient(circle at 14% 18%, rgba(234, 51, 122, 0.72) 0%, rgba(246, 222, 235, 0.42) 34%, transparent 62%), radial-gradient(circle at 52% 48%, rgba(255, 248, 240, 0.48) 0%, transparent 56%), radial-gradient(circle at 88% 84%, rgba(58, 29, 22, 0.9) 0%, rgba(32, 14, 10, 0.94) 68%), linear-gradient(135deg, rgba(234, 51, 122, 0.65) 0%, rgba(255, 246, 238, 0.55) 48%, rgba(45, 21, 16, 0.92) 100%)',
         }}
       >
-        {/* Strawberry Splash — Top Left */}
         <img
           src="/images/splash-strawberry.png"
           alt=""
           aria-hidden="true"
           className="pointer-events-none select-none absolute -top-10 -left-10 w-64 sm:w-80 md:w-96 opacity-45 mix-blend-screen -rotate-12 blur-[0.5px]"
         />
-        {/* Creamy Milk Splash — Top Right / Center */}
         <img
           src="/images/splash-milk.png"
           alt=""
           aria-hidden="true"
           className="pointer-events-none select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[26rem] sm:w-[34rem] opacity-25 mix-blend-soft-light"
         />
-        {/* Rich Chocolate Splash — Bottom Right */}
         <img
           src="/images/splash-chocolate.png"
           alt=""
@@ -117,7 +223,7 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-full max-w-4xl bg-gradient-to-br from-[#FFFBF8] via-[#FDF5F9] to-[#F9F1EB] rounded-[28px] overflow-hidden shadow-[0_30px_90px_rgba(36,15,24,0.45)] border border-[#F3CBE0]/80 flex flex-col md:flex-row max-h-[90vh] md:h-[610px]"
+        className="relative w-full max-w-4xl bg-gradient-to-br from-[#FFFBF8] via-[#FDF5F9] to-[#F9F1EB] rounded-[28px] overflow-hidden shadow-[0_30px_90px_rgba(36,15,24,0.45)] border border-[#F3CBE0]/80 flex flex-col md:flex-row max-h-[92vh] md:h-[650px]"
       >
         {/* Close Button */}
         <button
@@ -129,17 +235,17 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
           <X className="w-4 h-4" />
         </button>
 
-        {/* Left Dynamic Photo Panel */}
-        <div className="md:w-[45%] relative h-56 sm:h-64 md:h-full shrink-0 overflow-hidden bg-gradient-to-br from-[#FCE5F0] via-[#FFF7EF] to-[#4A251B]/20">
+        {/* Left Dynamic Photo Panel (100% Plain & Clean — Zero Overlays) */}
+        <div className="md:w-[44%] relative h-52 sm:h-60 md:h-full shrink-0 overflow-hidden bg-gradient-to-br from-[#FCE5F0] via-[#FFF7EF] to-[#4A251B]/20">
           <AnimatePresence mode="wait">
             <motion.img
-              key={`${product.id}-${variant.id}-${preview.src}`}
+              key={`${resolvedProduct.id}-${activeFlavor.id}-${variant.id}-${preview.src}`}
               src={preview.src}
-              alt={`${product.name} — ${variant.label}`}
-              initial={{ opacity: 0, scale: 1.05 }}
+              alt={`${resolvedProduct.name} — ${activeFlavor.label} — ${variant.label}`}
+              initial={{ opacity: 0, scale: 1.04 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className={
                 preview.isCutout
                   ? 'w-full h-full object-contain p-8 drop-shadow-xl'
@@ -150,14 +256,13 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
         </div>
 
         {/* Right Configuration Column (Scrollable Content + Pinned Footer CTA) */}
-        <div className="md:w-[55%] flex flex-col min-h-0 flex-1">
-          {/* Scrollable Body */}
+        <div className="md:w-[56%] flex flex-col min-h-0 flex-1">
           <div className="flex-1 overflow-y-auto px-6 sm:px-8 pt-6 pb-4">
             <div className="flex items-center justify-between gap-3 pr-8">
               <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#EA337A]">
-                {product.category === 'ice-cream' ? 'Artisan Ice Cream' : 'Gourmet Popcorn'}
+                {resolvedProduct.category === 'ice-cream' ? 'Artisan Ice Cream' : 'Gourmet Popcorn'}
               </p>
-              {product.category === 'ice-cream' && (
+              {resolvedProduct.category === 'ice-cream' && (
                 <img
                   src="/images/crest-ice-cream-logo.png"
                   alt="Crest Ice Cream"
@@ -166,21 +271,53 @@ const ProductModalContent: React.FC<{ product: ProductItem }> = ({ product }) =>
               )}
             </div>
 
-            <h3 className="font-serif text-3xl sm:text-[34px] text-[#2A130E] mt-1.5 leading-[1.12]">
-              {product.name}
+            <h3 className="font-serif text-3xl sm:text-[32px] text-[#2A130E] mt-1 leading-[1.12]">
+              {resolvedProduct.name}
             </h3>
 
-            <p className="text-[13.5px] text-[#5C443D] font-light mt-2.5 leading-relaxed">
-              {product.description}
+            <p className="text-[13px] text-[#5C443D] font-light mt-2 leading-relaxed">
+              {resolvedProduct.description}
             </p>
 
+            {/* Flavor Picker (Changes Product & Photo Live) */}
+            <div className="mt-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3A1D16] mb-2">
+                Select Flavour
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {flavorList.map((fl, idx) => {
+                  const active = idx === selectedFlavorIdx;
+                  return (
+                    <button
+                      key={fl.id}
+                      type="button"
+                      onClick={() => setSelectedFlavorIdx(idx)}
+                      className={`px-3 py-2 rounded-xl border text-left transition-all flex items-center gap-2 cursor-pointer ${
+                        active
+                          ? 'border-[#EA337A] bg-white shadow-xs ring-2 ring-[#EA337A]/15'
+                          : 'border-[#EEDCE5] bg-white/70 hover:bg-white hover:border-[#E5B8CE]'
+                      }`}
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10"
+                        style={{ background: fl.swatch }}
+                      />
+                      <span className="text-xs font-semibold text-[#2A130E] truncate">
+                        {fl.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Format / Size Picker */}
-            <div className="mt-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3A1D16] mb-2.5">
+            <div className="mt-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3A1D16] mb-2">
                 Select Serving Format
               </p>
               <div className="space-y-2">
-                {product.variants.map((v, idx) => {
+                {resolvedProduct.variants.map((v, idx) => {
                   const active = idx === selectedVariantIdx;
                   return (
                     <button
