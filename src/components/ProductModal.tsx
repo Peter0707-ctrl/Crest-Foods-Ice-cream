@@ -28,7 +28,7 @@ const ICE_CREAM_FLAVORS: FlavorOption[] = [
     swatch: '#F3E5AB',
     coneImage: '/images/swirl-cone.jpg',
     cupImage: '/images/milky-cup-vanilla.png',
-    tub500Image: '/images/takehome-tubs.jpg',
+    tub500Image: '/images/milky-cup-vanilla.png',
     tub1lImage: '/images/ice-cream-collection.jpg',
   },
   {
@@ -46,10 +46,10 @@ const ICE_CREAM_FLAVORS: FlavorOption[] = [
     label: 'Chocolate',
     productId: 'ic-dark-cocoa',
     swatch: '#3A1D16',
-    coneImage: '/images/hero-crest.jpg',
+    coneImage: '/images/milky-cup-chocolate.png',
     cupImage: '/images/milky-cup-chocolate.png',
-    tub500Image: '/images/hero-crest.jpg',
-    tub1lImage: '/images/hero-crest.jpg',
+    tub500Image: '/images/milky-cup-chocolate.png',
+    tub1lImage: '/images/ice-cream-collection.jpg',
   },
   {
     id: 'mango',
@@ -59,7 +59,7 @@ const ICE_CREAM_FLAVORS: FlavorOption[] = [
     coneImage: '/images/swirl-cone.jpg',
     cupImage: '/images/milky-cup-mango.png',
     tub500Image: '/images/milky-cup-mango.png',
-    tub1lImage: '/images/takehome-tubs.jpg',
+    tub1lImage: '/images/ice-cream-collection.jpg',
   },
   {
     id: 'mixed',
@@ -68,7 +68,7 @@ const ICE_CREAM_FLAVORS: FlavorOption[] = [
     swatch: 'linear-gradient(135deg, #EA337A 0%, #FFF3D6 50%, #3A1D16 100%)',
     coneImage: '/images/swirl-cone.jpg',
     cupImage: '/images/ice-cream-collection.jpg',
-    tub500Image: '/images/takehome-tubs.jpg',
+    tub500Image: '/images/ice-cream-collection.jpg',
     tub1lImage: '/images/ice-cream-collection.jpg',
   },
   {
@@ -76,10 +76,10 @@ const ICE_CREAM_FLAVORS: FlavorOption[] = [
     label: 'Salted Caramel',
     productId: 'ic-salted-caramel',
     swatch: '#C86E12',
-    coneImage: '/images/craft-kitchen.jpg',
-    cupImage: '/images/craft-kitchen.jpg',
-    tub500Image: '/images/takehome-tubs.jpg',
-    tub1lImage: '/images/craft-kitchen.jpg',
+    coneImage: '/images/swirl-cone.jpg',
+    cupImage: '/images/milky-cup-vanilla.png',
+    tub500Image: '/images/ice-cream-collection.jpg',
+    tub1lImage: '/images/ice-cream-collection.jpg',
   },
 ];
 

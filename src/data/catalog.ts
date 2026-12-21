@@ -127,7 +127,7 @@ export const PRODUCTS: ProductItem[] = [
     description:
       'Deep, fudge-like dark chocolate churned slow from single-origin cocoa liquor and roasted cacao nibs — intensely aromatic without overwhelming sweetness.',
     tastingNotes: ['Dark Cocoa', 'Roasted Nibs', 'Silky Ganache'],
-    image: '/images/hero-crest.jpg',
+    image: '/images/milky-cup-chocolate.png',
     variants: [
       { id: 'cone', label: 'Artisan Waffle Cone', detail: 'Dipped chocolate rim', priceTzs: 7000, priceKes: 370 },
       { id: 'cup', label: 'Parlour Cup (2 Scoops)', detail: 'Topped with cocoa dust', priceTzs: 9000, priceKes: 480 },
@@ -146,7 +146,7 @@ export const PRODUCTS: ProductItem[] = [
     description:
       'Pressed ripe orchard mangoes balanced with tangy passionfruit nectar for a vibrant, sunlit dairy-free sorbetto that tastes like pure East African summer.',
     tastingNotes: ['Alphonso Mango', 'Tangy Passionfruit', 'Refreshing'],
-    image: '/images/takehome-tubs.jpg',
+    image: '/images/milky-cup-mango.png',
     variants: [
       { id: 'cone', label: 'Artisan Waffle Cone', detail: 'Crisp vegan waffle', priceTzs: 6000, priceKes: 320 },
       { id: 'cup', label: 'Parlour Cup (2 Scoops)', detail: 'Garnished with passion drizzle', priceTzs: 8000, priceKes: 420 },
@@ -165,7 +165,7 @@ export const PRODUCTS: ProductItem[] = [
     description:
       'Amber sugar caramelized to the edge of smoky perfection in copper kettles, folded into sweet cream and finished with delicate Indian Ocean sea salt crystals.',
     tastingNotes: ['Amber Caramel', 'Ocean Sea Salt', 'Toasted Praline'],
-    image: '/images/craft-kitchen.jpg',
+    image: '/images/ice-cream-collection.jpg',
     variants: [
       { id: 'cone', label: 'Artisan Waffle Cone', detail: 'With warm caramel drizzle', priceTzs: 7000, priceKes: 370 },
       { id: 'cup', label: 'Parlour Cup (2 Scoops)', detail: 'With praline crumble', priceTzs: 9000, priceKes: 480 },
