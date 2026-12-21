@@ -4,12 +4,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   ChevronDown,
+  Clock,
   IceCreamCone,
   Leaf,
   MapPin,
+  MessageCircle,
+  Snowflake,
   Star,
+  Truck,
 } from 'lucide-react';
 import {
+  BRAND_CONFIG,
   GALLERY_PHOTOS,
   PRODUCTS,
 } from '../data/catalog';
@@ -545,7 +550,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Second Row: 4 Tall Pastel-Pink Columns (#F6DEEB) for Our Gourmet Popcorn Signatures */}
-          <div id="delivery-info" className="mt-20 pt-8 scroll-mt-20">
+          <div className="mt-20 pt-8">
             <h3 className="font-rounded text-center text-[2rem] sm:text-[2.7rem] font-bold text-[#050505] leading-[1.16] max-w-3xl mx-auto mb-12">
               Pair your scoop with our freshly glazed gourmet popcorn.
             </h3>
@@ -615,6 +620,84 @@ export const HomePage: React.FC = () => {
               alt="Creamy milk splash"
               className="w-full max-w-[360px] h-auto object-contain select-none"
             />
+          </div>
+        </div>
+
+        {/* Dedicated Chilled Delivery & Parlour Pickup Section */}
+        <div
+          id="delivery-info"
+          className="max-w-[1240px] mx-auto mt-16 sm:mt-20 px-5 sm:px-8 scroll-mt-24"
+        >
+          <div className="rounded-[28px] bg-[#F6DEEB] border border-[#EBC6DA] p-8 sm:p-12 shadow-sm">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-[#EA337A] text-[11px] font-bold uppercase tracking-[0.22em] shadow-2xs">
+                <Truck className="w-3.5 h-3.5" />
+                Chilled Delivery &amp; Pickup
+              </span>
+              <h3 className="font-rounded text-[2rem] sm:text-[2.6rem] font-bold text-[#140D11] leading-[1.15] mt-4">
+                Delivered cold to your door in Dar es Salaam.
+              </h3>
+              <p className="text-sm sm:text-[15px] text-[#3B3036] mt-3 leading-relaxed">
+                Every tub, swirl, and freshly loaded popcorn canoe leaves our kitchen sealed in insulated cold-packs so it arrives velvety, frozen, and crisp.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-9">
+              <div className="bg-white/95 rounded-2xl p-6 border border-[#EED2E1] space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#FCE7F1] text-[#EA337A] flex items-center justify-center">
+                  <Snowflake className="w-5 h-5" />
+                </div>
+                <h4 className="font-rounded text-lg font-bold text-[#140D11]">
+                  45-Min Insulated Dispatch
+                </h4>
+                <p className="text-[13px] text-[#4C3F46] leading-relaxed">
+                  Thermal ice-pack packaging keeps artisan ice cream perfectly chilled and gourmet popcorn shatter-crisp on arrival.
+                </p>
+              </div>
+
+              <div className="bg-white/95 rounded-2xl p-6 border border-[#EED2E1] space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#FCE7F1] text-[#EA337A] flex items-center justify-center">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <h4 className="font-rounded text-lg font-bold text-[#140D11]">
+                  Dar es Salaam Zones
+                </h4>
+                <p className="text-[13px] text-[#4C3F46] leading-relaxed">
+                  Masaki, Oysterbay, Msasani, Mikocheni, Upanga, City Centre, Kinondoni &amp; Mbezi Beach — plus scheduled event drop-offs.
+                </p>
+              </div>
+
+              <div className="bg-white/95 rounded-2xl p-6 border border-[#EED2E1] space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#FCE7F1] text-[#EA337A] flex items-center justify-center">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <h4 className="font-rounded text-lg font-bold text-[#140D11]">
+                  Daily Hours &amp; Pickup
+                </h4>
+                <p className="text-[13px] text-[#4C3F46] leading-relaxed">
+                  Mon–Thu 10 AM–9 PM · Fri–Sat 10 AM–11 PM · Sun 11 AM–10 PM. Order online for delivery or express parlour pickup.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+              <a
+                href="#order-menu"
+                className="font-rounded inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#EA337A] hover:bg-[#3A1D16] text-white text-xs font-bold uppercase tracking-[0.18em] transition-colors shadow-md"
+              >
+                <span>Order for Delivery</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href={`https://wa.me/${BRAND_CONFIG.whatsappNumber}?text=${encodeURIComponent('Hello Crest Foods & Ice Cream! I would like to arrange a chilled delivery in Dar es Salaam.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-rounded inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-[#FFF5FA] text-[#2A130E] border border-[#E2B4CC] text-xs font-bold uppercase tracking-[0.16em] transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 text-[#EA337A]" />
+                <span>WhatsApp: {BRAND_CONFIG.phoneDisplay}</span>
+              </a>
+            </div>
           </div>
         </div>
 

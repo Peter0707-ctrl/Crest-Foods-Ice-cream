@@ -13,7 +13,7 @@ const PORT = Number(process.env.PORT) || 3000;
 // Ephemeral per-boot HMAC key (or persistent secret via Railway env var CHALLENGE_SECRET)
 const HMAC_SECRET = process.env.CHALLENGE_SECRET || crypto.randomBytes(32).toString('hex');
 // Server-side WhatsApp destination (override in Railway Variables with WHATSAPP_NUMBER)
-const WHATSAPP_NUMBER = (process.env.WHATSAPP_NUMBER || '255700000000').replace(/\D/g, '');
+const WHATSAPP_NUMBER = (process.env.WHATSAPP_NUMBER || '255779304500').replace(/\D/g, '');
 
 // Allowed catalog IDs (server-side source of truth to prevent tampered orders)
 const ALLOWED_PRODUCT_IDS = new Set([

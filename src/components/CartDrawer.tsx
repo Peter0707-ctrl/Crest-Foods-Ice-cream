@@ -370,7 +370,7 @@ export const CartDrawer: React.FC = () => {
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F2EBE0]">
+                      <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F6DEEB]/65">
                         {(['delivery', 'pickup'] as const).map((mode) => (
                           <button
                             key={mode}
@@ -378,8 +378,8 @@ export const CartDrawer: React.FC = () => {
                             onClick={() => setFulfillment(mode)}
                             className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                               fulfillment === mode
-                                ? 'bg-[#072B75] text-white shadow-xs'
-                                : 'text-[#5A657A] hover:text-[#051B47]'
+                                ? 'bg-[#EA337A] text-white shadow-xs'
+                                : 'text-[#5A444D] hover:text-[#2A130E]'
                             }`}
                           >
                             {mode === 'delivery' ? 'Chilled Delivery' : 'Parlour Pickup'}
@@ -411,16 +411,38 @@ export const CartDrawer: React.FC = () => {
                       </div>
 
                       {fulfillment === 'delivery' && (
-                        <input
-                          required
-                          type="text"
-                          maxLength={140}
-                          autoComplete="street-address"
-                          value={location}
-                          onChange={(e) => setLocation(e.target.value)}
-                          placeholder="Delivery area / street landmark *"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E4DACB] text-xs text-[#051B47] focus:outline-none focus:border-[#072B75]"
-                        />
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {['Masaki', 'Oysterbay', 'Mikocheni', 'Msasani', 'Upanga', 'City Centre', 'Mbezi Beach'].map((zone) => (
+                              <button
+                                key={zone}
+                                type="button"
+                                onClick={() =>
+                                  setLocation((prev) =>
+                                    prev.toLowerCase().includes(zone.toLowerCase())
+                                      ? prev
+                                      : prev.trim()
+                                      ? `${zone}, ${prev.trim()}`
+                                      : zone
+                                  )
+                                }
+                                className="px-2.5 py-1 rounded-full bg-[#FFF4F9] hover:bg-[#EA337A] text-[#3A1D16] hover:text-white border border-[#EBC6DA] text-[10px] font-semibold transition-colors cursor-pointer"
+                              >
+                                + {zone}
+                              </button>
+                            ))}
+                          </div>
+                          <input
+                            required
+                            type="text"
+                            maxLength={140}
+                            autoComplete="street-address"
+                            value={location}
+                            onChange={(e) => setLocation(e.target.value)}
+                            placeholder="Delivery area / street landmark (e.g. Masaki, Haile Selassie Rd) *"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E4DACB] text-xs text-[#051B47] focus:outline-none focus:border-[#EA337A]"
+                          />
+                        </div>
                       )}
 
                       <textarea

@@ -65,9 +65,9 @@ export const BRAND_CONFIG = {
   shortName: 'Crest Foods',
   tagline: 'Artisan Ice Cream & Loaded Gourmet Popcorn',
   greeting: 'Karibu Crest',
-  whatsappNumber: '255700000000', // Replace with your active WhatsApp number (international format, no +)
-  phoneDisplay: '+255 700 000 000',
-  email: 'hello@crestfoods.co.tz',
+  whatsappNumber: '255779304500',
+  phoneDisplay: '+255 779 304 500',
+  email: 'orders@cresticecream.com',
   instagram: '@crestfoodandbeverage',
   location: 'Dar es Salaam & Arusha, East Africa',
   parlourAddress: 'Crest Tasting Parlour — Masaki Peninsula, Dar es Salaam',
